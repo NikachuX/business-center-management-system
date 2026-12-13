@@ -1,3 +1,5 @@
+package model;
+
 import java.math.BigDecimal;
 
 public final class OfferItem {
@@ -8,11 +10,15 @@ public final class OfferItem {
     private final RentalPeriod period;
 
     OfferItem(long id, CommercialOffer offer, Premise premise, BigDecimal monthlyRate) {
+        this(id, offer, premise, monthlyRate, offer.application().requirements().period());
+    }
+
+    OfferItem(long id, CommercialOffer offer, Premise premise, BigDecimal monthlyRate, RentalPeriod period) {
         this.id = id;
         this.offer = offer;
         this.premise = premise;
         this.monthlyRate = monthlyRate;
-        this.period = offer.application().requirements().period();
+        this.period = period;
     }
 
     public long id() { return id; }

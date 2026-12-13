@@ -1,3 +1,5 @@
+package model;
+
 import java.math.BigDecimal;
 
 public final class Premise {
@@ -23,6 +25,8 @@ public final class Premise {
     public int floor() { return floor; }
     public BigDecimal area() { return area; }
     public BigDecimal baseMonthlyRate() { return baseMonthlyRate; }
+
+    public String operationalStatus() { return operationalStatus; }
 
     public boolean isAvailable() {
         return "available".equals(operationalStatus);

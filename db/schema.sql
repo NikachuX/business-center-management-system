@@ -1,5 +1,3 @@
--- PostgreSQL 18. Выполнить в пустой базе business_center в кодировке UTF-8.
--- Предложение и его позиции сохраняются в одной транзакции.
 BEGIN;
 SET LOCAL search_path = public;
 
@@ -87,19 +85,16 @@ CREATE TABLE lease_contract (
     )
 );
 
--- Подбор помещений и поиск занятых интервалов.
 CREATE INDEX premise_search_idx ON premise (operational_status, area);
 CREATE INDEX reservation_active_idx ON reservation (premise_id, expires_at)
     WHERE status = 'active';
 CREATE INDEX item_period_idx ON commercial_offer_item (premise_id, rental_start_date, rental_end_date);
 
--- Поиск документов арендатора и обработка резервов одной заявки.
 CREATE INDEX application_tenant_idx ON application (tenant_id);
 CREATE INDEX reservation_application_idx ON reservation (application_id);
 CREATE INDEX offer_application_idx ON commercial_offer (application_id);
 
--- У сформированного предложения должна остаться хотя бы одна позиция.
--- Проверка отложена, так как первой вставляется строка самого предложения.
+
 CREATE FUNCTION check_offer_items() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 DECLARE
@@ -128,7 +123,6 @@ CREATE CONSTRAINT TRIGGER offer_keeps_items
 AFTER DELETE OR UPDATE ON commercial_offer_item
 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION check_offer_items();
 
--- Для пересмотра условий формируется новое предложение.
 CREATE FUNCTION protect_item() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
@@ -142,8 +136,7 @@ $$;
 CREATE TRIGGER preserve_offer_item BEFORE UPDATE ON commercial_offer_item
 FOR EACH ROW EXECUTE FUNCTION protect_item();
 
--- Даты аренды включают обе границы. Срок резерва заканчивается в момент expires_at.
--- При READ COMMITTED блокировка строки помещения упорядочивает одновременные операции.
+
 CREATE FUNCTION check_occupancy() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 DECLARE
@@ -170,7 +163,7 @@ BEGIN
           FROM commercial_offer_item i
           JOIN commercial_offer o ON o.id = i.commercial_offer_id
          WHERE i.id = NEW.commercial_offer_item_id;
-        IF NOT FOUND THEN RETURN NEW; END IF;  -- Отсутствующую позицию отклонит внешний ключ.
+        IF NOT FOUND THEN RETURN NEW; END IF;  
         operation_time := NEW.signed_at;
         skip_contract := NEW.id;
     END IF;
@@ -180,7 +173,6 @@ BEGIN
         RAISE EXCEPTION 'Помещение % недоступно для сдачи', room_id USING ERRCODE = '23514';
     END IF;
 
-    -- При подписании допускается действующий резерв самой заявки.
     IF EXISTS (
         SELECT 1 FROM reservation r
          WHERE r.premise_id = room_id AND r.status = 'active'

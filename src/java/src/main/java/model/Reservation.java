@@ -1,3 +1,5 @@
+package model;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 
@@ -12,12 +14,19 @@ public final class Reservation extends Occupancy {
 
     public Reservation(long id, Application application, Premise premise,
                        LocalDateTime createdAt, Duration holdPeriod) {
+        this(id, application, premise, createdAt, application.requirements().period(),
+                createdAt.plus(holdPeriod), "active");
+    }
+
+    public Reservation(long id, Application application, Premise premise, LocalDateTime createdAt,
+                       RentalPeriod period, LocalDateTime expiresAt, String status) {
         this.id = id;
         this.application = application;
         this.premise = premise;
         this.createdAt = createdAt;
-        this.period = application.requirements().period();
-        this.expiresAt = createdAt.plus(holdPeriod);
+        this.period = period;
+        this.expiresAt = expiresAt;
+        this.status = status;
     }
 
     public long id() { return id; }
@@ -33,13 +42,13 @@ public final class Reservation extends Occupancy {
     public RentalPeriod period() { return period; }
 
     @Override
-    protected boolean blocksAt(LocalDateTime now) {
+    public boolean blocksAt(LocalDateTime now) {
         return "active".equals(status) && expiresAt.isAfter(now);
     }
 
     public void finishAfterSigning(LeaseContract contract) {
         LocalDateTime signedAt = contract.signedAt();
-        if (signedAt != null && application == contract.item().offer().application()
+        if (signedAt != null && application.id() == contract.item().offer().application().id()
                 && blocksAt(signedAt)) {
             status = premise.id() == contract.premise().id() ? "converted" : "cancelled";
         }

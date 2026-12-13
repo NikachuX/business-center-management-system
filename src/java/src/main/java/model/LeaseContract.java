@@ -1,3 +1,5 @@
+package model;
+
 import java.time.LocalDateTime;
 
 public final class LeaseContract extends Occupancy {
@@ -15,6 +17,13 @@ public final class LeaseContract extends Occupancy {
         this.createdAt = createdAt;
     }
 
+    public LeaseContract(long id, OfferItem item, String number, LocalDateTime createdAt,
+                         LocalDateTime signedAt, String status) {
+        this(id, item, number, createdAt);
+        this.signedAt = signedAt;
+        this.status = status;
+    }
+
     public long id() { return id; }
     public OfferItem item() { return item; }
     public String number() { return number; }
@@ -29,7 +38,7 @@ public final class LeaseContract extends Occupancy {
     public RentalPeriod period() { return item.period(); }
 
     @Override
-    protected boolean blocksAt(LocalDateTime now) {
+    public boolean blocksAt(LocalDateTime now) {
         return "signed".equals(status);
     }
 

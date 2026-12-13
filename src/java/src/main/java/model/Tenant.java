@@ -1,3 +1,5 @@
+package model;
+
 public final class Tenant {
     private final long id;
     private final TenantData data;

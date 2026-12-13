@@ -1,3 +1,5 @@
+package model;
+
 import java.time.LocalDateTime;
 
 public final class Application {
@@ -13,6 +15,12 @@ public final class Application {
         this.tenant = tenant;
         this.createdAt = createdAt;
         this.requirements = requirements;
+    }
+
+    public Application(long id, Tenant tenant, LocalDateTime createdAt,
+                       RentalRequest requirements, String status) {
+        this(id, tenant, createdAt, requirements);
+        this.status = status;
     }
 
     public long id() { return id; }
