@@ -1,3 +1,9 @@
+bb2687f 2026-11-24 14:19:18 +0300 Nikita Boriskin Report update
+61cc16a 2026-11-21 14:31:40 +0300 Nikita Boriskin fix: reject non-positive reservation durations (review #4)
+868e610 2026-11-21 14:28:25 +0300 Nikita Boriskin fix: skip expired reservations when signing leases (review #3)
+eee54af 2026-11-21 14:25:39 +0300 Nikita Boriskin fix: prevent overlapping lease contracts (review #2)
+2edb5e4 2026-11-21 14:20:56 +0300 Nikita Boriskin fix: Python and Java run instructions (review #1)
+7e55e99 2026-11-19 12:47:09 +0300 Nikita Boriskin adding a Java implementation
 d007bc2 2026-11-03 03:44:56 +0300 Nikita Boriskin Версия КТ2
 9e63d90 2026-11-03 00:51:38 +0300 Nikita Boriskin Алгоритмы
 9ba9d61 2026-11-01 22:04:38 +0300 Nikita Boriskin Логическая модель данных
